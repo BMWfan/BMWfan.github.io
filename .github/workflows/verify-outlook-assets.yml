@@ -1,0 +1,46 @@
+name: Verify public compatibility assets
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Validate exact source blobs and public manifest resource paths
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from urllib.parse import urlparse
+          import hashlib
+          import xml.etree.ElementTree as ET
+          expected = {}
+          for line in Path('.github/outlook-assets.sha1').read_text().splitlines():
+              sha, path = line.split('  ', 1)
+              contents = Path(path).read_bytes()
+              actual = hashlib.sha1(f'blob {len(contents)}\\0'.encode() + contents).hexdigest()
+              assert actual == sha, path
+              expected[path] = sha
+          assert len(expected) == 19
+          manifests = list(Path('outlook-addins').glob('*/manifest.xml'))
+          assert len(manifests) == 3
+          for manifest in manifests:
+              root = ET.parse(manifest).getroot()
+              local = []
+              for elem in root.iter():
+                  for v in [elem.text or '', *elem.attrib.values()]:
+                      url = urlparse(v.strip())
+                      if url.hostname == 'bmwfan.github.io':
+                          assert url.scheme == 'https' and (not url.path or url.path == '/' or url.path.startswith('/outlook-addins/')), v
+                          # Domain-only AppDomain entries are not file URLs.
+                          if url.path not in ('', '/', '/outlook-addins/'):
+                              assert url.path.lstrip('/') in expected, v
+                              local.append(v)
+              assert local, manifest
+          print('19 byte-identical blobs; three manifest XML files and their hosted resource paths verified.')
+          PY
