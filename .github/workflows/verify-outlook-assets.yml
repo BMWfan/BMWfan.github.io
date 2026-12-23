@@ -23,7 +23,7 @@ jobs:
           for line in Path('.github/outlook-assets.sha1').read_text().splitlines():
               sha, path = line.split('  ', 1)
               contents = Path(path).read_bytes()
-              actual = hashlib.sha1(f'blob {len(contents)}\\0'.encode() + contents).hexdigest()
+              actual = hashlib.sha1(f'blob {len(contents)}'.encode() + bytes([0]) + contents).hexdigest()
               assert actual == sha, path
               expected[path] = sha
           assert len(expected) == 19
@@ -39,7 +39,10 @@ jobs:
                           assert url.scheme == 'https' and (not url.path or url.path == '/' or url.path.startswith('/outlook-addins/')), v
                           # Domain-only AppDomain entries are not file URLs.
                           if url.path not in ('', '/', '/outlook-addins/'):
-                              assert url.path.lstrip('/') in expected, v
+                              resource = url.path.lstrip('/')
+                          if resource.endswith('/'):
+                              resource += 'README.md'
+                          assert resource in expected, v
                               local.append(v)
               assert local, manifest
           print('19 byte-identical blobs; three manifest XML files and their hosted resource paths verified.')
