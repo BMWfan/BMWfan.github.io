@@ -40,9 +40,9 @@ jobs:
                           # Domain-only AppDomain entries are not file URLs.
                           if url.path not in ('', '/', '/outlook-addins/'):
                               resource = url.path.lstrip('/')
-                          if resource.endswith('/'):
-                              resource += 'README.md'
-                          assert resource in expected, v
+                              if resource.endswith('/'):
+                                  resource += 'README.md'
+                              assert resource in expected, v
                               local.append(v)
               assert local, manifest
           print('19 byte-identical blobs; three manifest XML files and their hosted resource paths verified.')
