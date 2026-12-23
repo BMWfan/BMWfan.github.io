@@ -1,2 +1,3 @@
-# BMWfan.github.io
-Stable public compatibility hosting for existing Outlook add-in URLs
+# Stable Outlook add-in hosting
+
+Compatibility mirror for the three existing public Outlook add-ins, source commit `9724b5b53517c79304ad0d37e65b1ae93d47560d` in BMWfan/outlook-addins. All 19 copied files are byte-identical to their source Git blobs. Keep the existing `/outlook-addins/` URL prefix, add-in IDs, permission scopes, and authentication redirect URI unchanged. The application repository remains the source of truth; future production changes must update this mirror through a reviewed PR after verifying exact hashes and manifest URLs. Do not copy secrets or private files. See BMWfan/outlook-addins#5.
